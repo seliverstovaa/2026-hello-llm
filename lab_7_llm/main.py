@@ -15,7 +15,7 @@ import torch
 from datasets import load_dataset
 from pandas import DataFrame
 from torch.utils.data import Dataset
-from transformers import AutoModelForSeq2SeqLM, MarianTokenizer
+from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
 from core_utils.llm.llm_pipeline import AbstractLLMPipeline
 from core_utils.llm.metrics import Metrics
@@ -115,7 +115,8 @@ class TaskDataset(Dataset):
         Returns:
             tuple[str, ...]: The item to be received
         """
-        return tuple(self._data[ColumnNames.SOURCE.value].iloc[index],)
+        return (self._data[ColumnNames.SOURCE.value].iloc[index],
+                self._data[ColumnNames.TARGET.value].iloc[index])
 
     @property
     def data(self) -> DataFrame:
@@ -147,8 +148,11 @@ class LLMPipeline(AbstractLLMPipeline):
             device (str): The device for inference
         """
         super().__init__(model_name, dataset, max_length, batch_size, device)
-        self._model = AutoModelForSeq2SeqLM.from_pretrained("Helsinki-NLP/opus-mt-ru-en")
-        self._tokenizer = MarianTokenizer.from_pretrained("Helsinki-NLP/opus-mt-ru-en")
+        self._model = AutoModelForSeq2SeqLM.from_pretrained(model_name).to(device)
+        self._tokenizer = AutoTokenizer.from_pretrained(model_name)
+
+        self._model.eval()
+
 
     @report_time
     def infer_sample(self, sample: tuple[str, ...]) -> str | None:
