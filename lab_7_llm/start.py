@@ -20,7 +20,8 @@ def main() -> None:
     """
     with open(Path(__file__).parent / 'settings.json', 'r', encoding='utf-8') as f:
         settings = json.load(f)
-    importer = RawDataImporter(settings['parameters']['dataset'])
+    importer = RawDataImporter(settings["parameters"]["dataset"])
+    importer.obtain()
     if importer.raw_data is None:
         raise ValueError('"importer.raw_data" is None')
 
@@ -33,7 +34,7 @@ def main() -> None:
     pipeline = LLMPipeline(settings['parameters']['model'], dataset,
                            GLOBAL_MAX_LENGTH, GLOBAL_BATCH_SIZE_TEST, DEVICE)
 
-    result = pipeline
+    result = preprocessor.analyze()
     assert result is not None, "Demo does not work correctly"
 
 

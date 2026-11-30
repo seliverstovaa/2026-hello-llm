@@ -9,6 +9,7 @@ from pathlib import Path
 # pylint: disable=too-few-public-methods, undefined-variable, too-many-arguments, super-init-not-called
 from typing import Iterable, Sequence
 
+import numpy as np
 import pandas as pd
 import torch
 from datasets import load_dataset
@@ -58,6 +59,16 @@ class RawDataPreprocessor(AbstractRawDataPreprocessor):
         Returns:
             dict: Dataset key properties
         """
+        prep_data = self._raw_data.replace('', np.nan)
+        prep_data = prep_data.dropna(axis=0)
+        return {
+            'dataset_number_of_samples': len(self._raw_data),
+            'dataset_columns': len(self._raw_data.columns),
+            'dataset_duplicates': int(self._raw_data.duplicated().sum()),
+            'dataset_empty_rows': int((self._raw_data == '').any(axis=1).sum()),
+            'dataset_sample_min_len': prep_data['ru'].str.len().min(),
+            'dataset_sample_max_len': prep_data['ru'].str.len().max()
+        }
 
     @report_time
     def transform(self) -> None:
@@ -104,7 +115,7 @@ class TaskDataset(Dataset):
         Returns:
             tuple[str, ...]: The item to be received
         """
-        return tuple(self._data["neutral"].iloc[index])
+        return tuple(self._data[ColumnNames.SOURCE.value].iloc[index],)
 
     @property
     def data(self) -> DataFrame:
@@ -136,8 +147,7 @@ class LLMPipeline(AbstractLLMPipeline):
             device (str): The device for inference
         """
         super().__init__(model_name, dataset, max_length, batch_size, device)
-        self._model = AutoModelForSeq2SeqLM.from_pretrained("Helsinki-NLP/opus-mt-ru-en",
-                                                            device_map="auto")
+        self._model = AutoModelForSeq2SeqLM.from_pretrained("Helsinki-NLP/opus-mt-ru-en")
         self._tokenizer = AutoTokenizer.from_pretrained("Helsinki-NLP/opus-mt-ru-en")
 
     @report_time
