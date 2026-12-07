@@ -79,7 +79,7 @@ class RawDataPreprocessor(AbstractRawDataPreprocessor):
         data.rename(columns={'ru': ColumnNames.SOURCE.value,
                              'en': ColumnNames.TARGET.value},
                              inplace=True)
-        self._data = data
+        self._data = data.reset_index(drop=True, inplace=True)
 
 
 class TaskDataset(Dataset):
