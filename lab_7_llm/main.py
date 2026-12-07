@@ -66,8 +66,8 @@ class RawDataPreprocessor(AbstractRawDataPreprocessor):
             'dataset_columns': len(self._raw_data.columns),
             'dataset_duplicates': int(self._raw_data.duplicated().sum()),
             'dataset_empty_rows': int((self._raw_data == '').any(axis=1).sum()),
-            'dataset_sample_min_len': prep_data['ru'].str.len().min(),
-            'dataset_sample_max_len': prep_data['ru'].str.len().max()
+            'dataset_sample_min_len': int(prep_data['ru'].str.len().min()),
+            'dataset_sample_max_len': int(prep_data['ru'].str.len().max())
         }
 
     @report_time
