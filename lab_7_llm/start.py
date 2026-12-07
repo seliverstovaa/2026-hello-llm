@@ -30,6 +30,7 @@ def main() -> None:
                            GLOBAL_MAX_LENGTH, GLOBAL_BATCH_SIZE_TEST, DEVICE)
 
     result = preprocessor.analyze()
+    print(result)
     assert result is not None, "Demo does not work correctly"
 
 
